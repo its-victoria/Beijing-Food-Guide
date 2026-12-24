@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Beijing Food &amp; Coffee Guide (Complete)</title>
+  <style>
+    :root {
+      --bg: #f8f7f4;
+      --card: #ffffff;
+      --text: #1f1f1f;
+      --muted: #5c5c5c;
+      --accent: #b83b2e;
+      --border: #e6e3dc;
+      --tag-bg: #f2efe9;
+      --price-bg: #eef4ed;
+      --price-text: #2c5e2e;
+      --dist-bg: #eef2f8;
+      --dist-text: #274878;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 20px 16px 56px;
+      max-width: 760px;
+      margin: 0 auto;
+    }
+    header {
+      margin-bottom: 14px;
+      padding-bottom: 14px;
+      border-bottom: 2px solid var(--accent);
+    }
+    h1 { font-size: 24px; font-weight: 700; margin-bottom: 6px; }
+    .subtitle { font-size: 13.5px; color: var(--muted); }
+    .note {
+      font-size: 12.5px;
+      color: #333;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-top: 12px;
+    }
+    .filters {
+      display: flex;
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+      gap: 8px;
+      margin: 10px 0 12px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: var(--bg);
+      padding: 10px 2px;
+      border-bottom: 1px solid var(--border);
+    }
+    .filters::-webkit-scrollbar { display: none; }
+    .filter-btn {
+      flex: 0 0 auto;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      font-size: 13px;
+      padding: 7px 13px;
+      border-radius: 999px;
+      cursor: pointer;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .filter-btn.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+      font-weight: 600;
+    }
+    .status-bar {
+      font-size: 12.5px;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+    h2.section-title {
+      font-size: 17px;
+      font-weight: 600;
+      margin: 24px 0 12px;
+      color: var(--accent);
+      scroll-margin-top: 68px;
+    }
+    .hidden { display: none !important; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 15px 16px;
+      margin-bottom: 12px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.03);
+    }
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 6px;
+    }
+    .name-en { font-size: 16px; font-weight: 600; }
+    .name-cn { font-size: 13px; color: var(--muted); display: block; margin-top: 2px; }
+    .badges { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; flex-shrink: 0; }
+    .tag { font-size: 11px; font-weight: 500; background: var(--tag-bg); padding: 3px 8px; border-radius: 6px; }
+    .price { font-size: 11px; font-weight: 600; background: var(--price-bg); color: var(--price-text); padding: 2px 7px; border-radius: 6px; }
+    .dist-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin: 8px 0 8px;
+    }
+    .dist {
+      font-size: 11.5px;
+      background: var(--dist-bg);
+      color: var(--dist-text);
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-weight: 500;
+    }
+    .desc { font-size: 14px; color: #333; margin-bottom: 8px; }
+    .meta {
+      font-size: 13px;
+      color: var(--muted);
+      border-top: 1px dashed var(--border);
+      padding-top: 8px;
+      margin-top: 6px;
+    }
+    .meta strong { color: var(--text); font-weight: 600; }
+    .tips-box {
+      background: #fff9f5;
+      border: 1px solid #f0dfd6;
+      border-radius: 12px;
+      padding: 16px;
+      margin-top: 28px;
+    }
+    .tips-box h2 { margin-top: 0; font-size: 16px; color: var(--accent); }
+    .tips-box ul { padding-left: 18px; font-size: 14px; color: #333; }
+    .tips-box li { margin-bottom: 8px; }
+  </style>
+</head>
+<body>
+  <header id="top">
+    <h1>Beijing Food &amp; Coffee Guide</h1>
+    <p class="subtitle">Complete local-favorite list across Beijing classics, regional cuisines, BBQ, coffee, and desserts—with rough per-person RMB estimates and distances to both Ericsson offices.</p>
+    <div class="note">
+      <strong>Ericsson Offices:</strong> Wangjing (望京北路1号) &amp; Guomao/CBD (国贸光华路7号). Distances are approximate/rough estimates; verify live taxi/metro ETAs in Amap or Apple Maps during rush hour.
+    </div>
+  </header>
+
+  <div class="filters" id="filterBar" role="group" aria-label="Filter spots">
+    <button type="button" class="filter-btn active" data-filter="all">All</button>
+    <button type="button" class="filter-btn" data-filter="group">Group</button>
+    <button type="button" class="filter-btn" data-filter="casual">1–2 People</button>
+    <button type="button" class="filter-btn" data-filter="regional">Regional</button>
+    <button type="button" class="filter-btn" data-filter="bbq">BBQ</button>
+    <button type="button" class="filter-btn" data-filter="cafe">Coffee &amp; Dessert</button>
+    <button type="button" class="filter-btn" data-filter="wangjing">Near Wangjing</button>
+    <button type="button" class="filter-btn" data-filter="guomao">Near Guomao</button>
+  </div>
+
+  <div class="status-bar" id="statusBar">Showing all spots</div>
+
+  <section class="section-group" id="sec-classics">
+    <h2 class="section-title">Beijing Classics &amp; Group Dinners</h2>
+
+    <div class="card" data-cats="group wangjing">
+      <div class="card-header">
+        <div><div class="name-en">Siji Minfu (Nanhu Beilu / Wangjing)</div><span class="name-cn">四季民福烤鸭店（南湖北路店）</span></div>
+        <div class="badges"><span class="tag">Peking Duck</span><span class="price">~¥150–180</span></div>
+      </div>
+      <div class="dist-row"><span class="dist">Wangjing: ~1.7 km</span><span class="dist">Guomao: ~9.4 km</span></div>
+      <p class="desc">Much easier for a Wangjing team dinner than the Forbidden City flagship while keeping the same roast duck quality.</p>
+      <div class="meta"><strong>Order:</strong> Roast Duck (skin dipped in sugar), Braised Lamb (Beile Kao Rou), Pea Shoots, Zhajiangmian.<br><strong>Tip:</strong> Best Wangjing-side branch to avoid central queues; still grab a digital ticket ahead of peak hours.</div>
+    </div>
+
+    <div class="card" data-cats="group">
+      <div class="card-header">
+        <div><div class="name-en">Siji Minfu (Nanchizi / Forbidden City)</div><span class="name-cn">四季民福烤鸭店</span></div>
+        <div class="badges"><span class="tag">Peking Duck</span><span class="price">~¥150–180</span></div>
+      </div>
+      <div class="dist-row"><span class="dist">Wangjing: ~11.7 km</span><span class="dist">Guomao: ~0.6 km (est.)</span></div>
+      <p class="desc">Great value and loved by both locals and visitors. The duck skin dipped in sugar is usually a hit.</p>
+      <div class="meta"><strong>Order:</strong> Roast Duck, Braised Lamb (Beile Kao Rou), Pea Shoots, Zhajiangmian.<br><strong>Tip:</strong> The Forbidden City branch has a great view, but waits are very long—other branches are much faster.</div>
+    </div>
+
+    <div class="card" data-cats="group guomao">
+      <div class="card-header">
+        <div><div class="name-en">Sheng Yong Xing (Sanlitun)</div><span class="name-cn">晟永兴烤鸭店（三里屯店）</span></div>
+        <div class="badges"><span class="tag">Upscale Duck</span><span class="price">~¥450–600</span></div>
+      </div>
+      <div class="dist-row"><span class="dist">Wangjing: ~9–10 km (est.)</span><span class="dist">Guomao: ~3–5 km (est.)</span></div>
+      <p class="desc">A solid choice for a nicer business dinner, with attentive service and wine pairings.</p>
+      <div class="meta"><strong>Order:</strong> Caviar Roast Duck, Mustard Duck Webs, Beijing-style stir-fries.<br><strong>Tip:</strong> Call ahead to reserve; easier commute from Guomao than Wangjing.</div>
+    </div>
+
+    <div class="card" data-cats="group guomao">
+      <div class="card-header">
+        <div><div class="name-en">Da Dong</div><span class="name-cn">大董烤鸭店</span></div>
+        <div class="badges"><span class="tag">Upscale Duck</span><span class="price">~¥400–600</span></div>
+      </div>
+      <div class="dist-row"><span class="dist">Wangjing: Varies by branch</span><span class="dist">Guomao: Varies by branch</span></div>
+      <p class="desc">Famous for its sleek fine-dining presentation and "superlean" crisp-skinned Peking duck that feels lighter than traditional versions.</p>
+      <div class="meta"><strong>Order:</strong> Superlean Roast Duck, Braised Sea Cucumber with Scallions (Congshao Haishen), seasonal tasting dishes.<br><strong>Tip:</strong> Book ahead for dinner; the Gongti / Tuanjiehu and Wangfujing branches are popular for hosting colleagues.</div>
+    </div>
+
+    <div class="card" data-cats="group guomao">
+      <div class="card-header">
+        <div><div class="name-en">San Wu Tang</div><span class="name-cn">三五堂</span></div>
+        <div class="badges"><span class="tag">Business / Group</span><span class="price">~¥180–300</span></div>
+      </div>
+      <div class="dist-row"><span class="dist">Wangjing: ~11.2 km</span><span class="dist">Guomao: ~0.1 km (est.)</span></div>
+      <p class="desc">Right next to the Guomao/Jianguomen corridor, practical for hosting colleagues on tight schedules.</p>
+      <div class="meta"><strong>Order:</strong> Signature Beijing &amp; northern classics suited for sharing.<br><strong>Tip:</strong> Good fallback when you want minimal transit from Guomao.</div>
+    </div>
+
+    <div class="card" data-cats="group">
+      <div class="card-header">
+        <div><div class="name-en">Tidu</div><span class="name-cn">提督·TIDU</span></div>
+        <div class="badges"><span class="tag">Modern Beijing</span><span class="price">~¥250–350</span></div>
+      </div>
+      <div class="dist-row"><span class="dist">Wangjing: ~13–15 km (est.)</span><span class="dist">Guomao: ~6–8 km (est.)</span></div>
+      <p class="desc">Relaxed, modern atmosphere with updated plating and reliable flavors.</p>
+      <div class="meta"><strong>Order:</strong> Caviar Roast Duck, Huadiao Drunken Chicken, Black Truffle Braised Pork.<br><strong>Tip:</strong> Better as a dedicated evening outing than a quick workday lunch.</div>
+    </div>
+
+    <div class="card" data-cats="group">
+      <div class="card-header">
+        <div><div class="name-en">Jubaoyuan (Niujie)</div><span class="name-cn">聚宝源火锅城（牛街）</span></div>
+        <div class="badges"><span class="tag">Hot Pot</span><span class="price">~¥130–160</span></div>
+      </div>
+      <div class="dist-row"><span class="dist">Wangjing: ~15–18 km (est.)</span><span class="dist">Guomao: ~9–11 km (est.)</span></div>
+      <p class="desc">Classic clear-broth copper pot hot pot focused on fresh hand-cut meat.</p>
+      <div class="meta"><strong>Order:</strong> Hand-cut Fresh Lamb, Sesame Flatbread (Shaobing), Pickled Garlic, Beef Omasum.<br><strong>Tip:</strong> Lines can reach 1–2 hours; go before 4:30 PM or have a local colleague grab a queue ticket online.</div>
+    </div>
+
+    <div class="card" data-cats="group">
+      <div class="card-header">
+        <div><div class="name-en">Nanmen Hot Pot</div><span class="name-cn">宏源南门涮肉</span></div>
+        <div class="badges"><span class="tag">Individual Pot</span><span class="price">~¥110–140</span></div>
+      </div>
+      <div class="dist-row"><span class="dist">Wangjing: ~15–18 km (est.)</span><span class="dist">Guomao: ~8–10 km (est.)</span></div>
+      <p class="desc">Everyone gets their own small copper pot, making it easy to cook at your own pace with classic sesame dipping sauce.</p>
+      <div class="meta"><strong>Order:</strong> Fresh Lamb, Yuanbao Meat, Beef Chuck, house sesame sauce.<br><strong>Tip:</strong> The Houhai / Shichahai branch is convenient for a hutong walk afterward.</div>
+    </div>
+
+    <div class="card" data-cats="group">
+      <div class="card-header">
+        <div><div class="name-en">King's Joy</div><span class="name-cn">京兆尹</span></div>
+        <div class="badges"><span class="tag">Vegetarian · 3★</span><span class="price">~¥800–1,200</span></div>
+      </div>
+      <div class="dist-row"><span class="dist">Wangjing: ~10–12 km (est.)</span><span class="dist">Guomao: ~7–9 km (est.)</span></div>
+      <p class="desc">Michelin 3-star vegetarian spot set in a quiet courtyard near Wudaoying Hutong.</p>
+      <div class="meta"><strong>Order:</strong> Tasting menu courses.<br><strong>Tip:</strong> Book well ahead; ideal for vegetarian colleagues or a special cultural meal.</div>
+    </div>
+  </section>
+
+  <section class="section-group" id="sec-casual">
+    <h2 class="section-title">Casual &amp; 1–2 People (Beijing Classics)</h2>
+
+    <div class="card" data-cats="casual">
+      <div class="card-header">
+        <div><div class="name-en">Fangzhuanchang No. 69</div><span class="name-cn">方砖厂69号炸酱面</span></div>
+        <div class="badges"><span class="tag">Noodles</span><span class="price">~¥30–40</span></div>
+      </div>
+      <div class="dist-row"><span class="dist">Wangjing: ~11–13 km (est.)</span><span class="dist">Guomao: ~7–9 km (est.)</span></div>
+      <p class="desc">Simple menu serving thick hand-pulled noodles with savory pork sauce and crisp veggie toppings.</p>
+      <div class="meta"><strong>Order:</strong> Zhajiangmian (help yourself to the pickled Laba garlic on the table).<br><strong>Tip:</strong> Fast solo or duo meal; easy to pair with a hutong stroll.</div>
+    </div>
+
+    <div class="card" data-cats="casual">
+      <div class="card-header">
+        <div><div class="name-en">Heyan Meat Pie</div><span class="name-cn">河沿肉饼</span></div>
+        <div class="badges"><span class="tag">Quick Lunch</span><span class="price">~¥50–70</span></div>
+      </div>
+      <div class="dist-row"><span class="dist">Wangjing: ~12–14 km (est.)</span><span class="dist">Guomao: ~5–7 km (est.)</span></div>
+      <p class="desc">Near Donghuamen. Crispy, juicy pan-fried beef pies—a favorite local lunch spot.</p>
+      <div class="meta"><strong>Order:</strong> Beef Meat Pie (one pie is plenty to share for two), Kung Pao Chicken, Hot and Sour Soup or Millet Congee.<br><strong>Tip:</strong> Watch for hot filling on the first bite.</div>
+    </div>
+
+    <div class="card" data-cats="casual guomao">
+      <div class="card-header">
+        <div><div class="name-en">Duwai Canteen</div><span class="name-cn">肚歪食堂</span></div>
+        <div class="badges"><span class="tag">Homestyle</span><span class="price">~¥50–70</span></div>
+      </div>
+      <div class="dist-row"><span class="dist">Wangjing: ~11–13 km (est.)</span><span class="dist">Guomao: ~4–6 km (est.)</span></div>
+      <p class="desc">Cozy neighborhood canteen in the Qingnianlu area with a lively, no-frills hutong vibe—great for 1–2 people.</p>
+      <div class="meta"><strong>Order:</strong> Dalanlong (steamed pork roll), Dalu Noodles (noodles with thick gravy), fried lotus root cakes, pork knuckle wrap.<br><strong>Tip:</strong> Small seating area, so going slightly off-peak helps.</div>
+    </div>
+
+    <div class="card" data-cats="casual">
+      <div class="card-header">
+        <div><div class="name-en">Ziguangyuan</div><span class="name-cn">紫光园</span></div>
+        <div class="badges"><span class="tag">Everyday Beijing</span><span class="price">~¥60–90</span></div>
+      </div>
+      <div class="dist-row"><span class="dist">Wangjing: Varies by branch</span><span class="dist">Guomao: Varies by branch</span></div>
+      <p class="desc">Popular local chain with generous portions and reliable halal Beijing comfort dishes across the city.</p>
+      <div class="meta"><strong>Order:</strong> Beile Kao Rou (grilled lamb with scallions/cilantro), yogurt/milk desserts at the takeout window.<br><strong>Tip:</strong> Very easy to find a branch near your hotel; works well for a quick dinner for two.</div>
+    </div>
+
+    <div class="card" data-cats="casual">
+      <div class="card-header">
+        <div><div class="name-en">Kao Rou Ji</div><span class="name-cn">烤肉季饭庄（地安门/什刹海）</span></div>
+        <div class="badges"><span class="tag">Grilled Lamb</span><span class="price">~¥90–120</span></div>
+      </div>
+      <div class="dist-row"><span class="dist">Wangjing: ~12–14 km (est.)</span><span class="dist">Guomao: ~8–10 km (est.)</span></div>
+      <p class="desc">Historic iron-griddle grilled lamb restaurant right by Shichahai lake.</p>
+      <div class="meta"><strong>Order:</strong> Classic iron-griddle lamb (Zhizi Kao Rou) with sesame buns.<br><strong>Tip:</strong> Great stop to pair with a weekend walk around Houhai/Shichahai.</div>
+    </div>
+
+    <div class="card" data-cats="casual guomao">
+      <div class="card-header">
+        <div><div class="name-en">Hong Lu Beijing Cuisine</div><span class="name-cn">红炉北京菜馆</span></div>
+        <div class="badges"><span class="tag">Beijing Classics</span><span class="price">~¥120–180</span></div>
+      </div>
+      <div class="dist-row"><span class="dist">Wangjing: ~9.3 km</span><span class="dist">Guomao: ~1.8 km</span></div>
+      <p class="desc">Straightforward Beijing comfort dishes near Sanlitun without overly touristy staging.</p>
+      <div class="meta"><strong>Order:</strong> Everyday Beijing stir-fries and roast/braised staples.<br><strong>Tip:</strong> Convenient after-work stop near Sanlitun/Guomao.</div>
+    </div>
+
+    <div class="card" data-cats="casual group">
+      <div class="card-header">
+        <div><div class="name-en">Jingwei Zhai</div><span class="name-cn">京味斋</span></div>
+        <div class="badges"><span class="tag">Everyday Beijing</span><span class="price">~¥80–110</span></div>
+      </div>
+      <div class="dist-row"><span class="dist">Wangjing: Varies by branch</span><span class="dist">Guomao: Varies by branch</span></div>
+      <p class="desc">Reliable local chain with many locations and smaller portions for two.</p>
+      <div class="meta"><strong>Order:</strong> Beile Kao Rou, Beijing Shredded Pork with Pancakes, Pea Flour Cake (Wandouhuang).<br><strong>Tip:</strong> Pick the branch closest to your hotel or office.</div>
+    </div>
+  </section>
+
+  <section class="section-group" id="sec-regional">
+    <h2 class="section-title">Other Regional Cuisines</h2>
+
+    <div class="card" data-cats="regional casual">
+      <div class="card-header">
+        <div><div class="name-en">Zhang Mama</div><span class="name-cn">张妈妈特色川味馆</span></div>
+        <div class="badges"><span class="tag">Casual Sichuan</span><span class="price">~¥60–80</span></div>
+      </div>
+      <div class="dist-row"><span class="dist">Wangjing: ~11–13 km (est.)</span><span class="dist">Guomao: ~7–9 km (est.)</span></div>
+      <p class="desc">No-frills hutong spot in Jiaodaokou. Good if you enjoy a little bit of heat.</p>
+      <div class="meta"><strong>Order:</strong> Bobo Chicken (mild/medium), Twice-Cooked Pork, Cold Jelly Noodles (Liangfen).<br><strong>Tip:</strong> Casual cashless/QR-friendly hutong diner; best for 1–3 people.</div>
+    </div>
+
+    <div class="card" data-cats="regional group">
+      <div class="card-header">
+        <div><div class="name-en">Sichuan Bistro (Chuanban)</div><span class="name-cn">川办餐厅</span></div>
+        <div class="badges"><span class="tag">Authentic Sichuan</span><span class="price">~¥100–130</span></div>
+      </div>
+      <div class="dist-row"><span class="dist">Wangjing: ~11–14 km (est.)</span><span class="dist">Guomao: ~4–6 km (est.)</span></div>
+      <p class="desc">The Sichuan provincial liaison office restaurant—very authentic and usually packed with locals.</p>
+      <div class="meta"><strong>Order:</strong> Cold Chicken in Chili Oil (Koushuiji), Fish-Flavored Shredded Pork.<br><strong>Tip:</strong> Ask staff to tone down chili heat if your group is sensitive.</div>
+    </div>
+
+    <div class="card" data-cats="regional group">
+      <div class="card-header">
+        <div><div class="name-en">In &amp; Out</div><span class="name-cn">一坐一忘丽江主题餐厅</span></div>
+        <div class="badges"><span class="tag">Yunnan</span><span class="price">~¥130–160</span></div>
+      </div>
+      <div class="dist-row"><span class="dist">Wangjing: ~9–11 km (est.)</span><span class="dist">Guomao: ~3–5 km (est.)</span></div>
+      <p class="desc">Fresh, herbal, and slightly tangy flavors without being overwhelmingly spicy.</p>
+      <div class="meta"><strong>Order:</strong> Lemongrass Grilled Fish, Mint Beef, Yunnan Mushroom Soup.<br><strong>Tip:</strong> Great palate cleanser if you've had heavy roast meats all week.</div>
+    </div>
+
+    <div class="card" data-cats="regional casual">
+      <div class="card-header">
+        <div><div class="name-en">Xibei</div><span class="name-cn">西贝莜面村</span></div>
+        <div class="badges"><span class="tag">Northwest</span><span class="price">~¥90–120</span></div>
+      </div>
+      <div class="dist-row"><span class="dist">Wangjing: Varies by mall</span><span class="dist">Guomao: Varies by mall</span></div>
+      <p class="desc">Super reliable chain for hearty Northwest comfort food—hand-rolled oat noodles, tender lamb, and flatbreads.</p>
+      <div class="meta"><strong>Order:</strong> Oat Noodles (Youmian), braised lamb dishes, flatbreads.<br><strong>Tip:</strong> Easy English-friendly menu/ordering compared to tiny hutong spots.</div>
+    </div>
+
+    <div class="card" data-cats="regional group">
+      <div class="card-header">
+        <div><div class="name-en">Xiaoxiangfu</div><span class="name-cn">潇湘府</span></div>
+        <div class="badges"><span class="tag">Hunan · Spicy</span><span class="price">~¥120–160</span></div>
+      </div>
+      <div class="dist-row"><span class="dist">Wangjing: Varies by branch</span><span class="dist">Guomao: Varies by branch</span></div>
+      <p class="desc">Bold, fragrant, and genuinely spicy dishes for spice lovers.</p>
+      <div class="meta"><strong>Order:</strong> Stir-Fried Pork with Chilies, Steamed Fish Head.<br><strong>Tip:</strong> Order rice early—the sauces are salty and fiery.</div>
+    </div>
+  </section>
+
+  <section class="section-group" id="sec-bbq">
+    <h2 class="section-title">BBQ &amp; Skewers</h2>
+
+    <div class="card" data-cats="bbq group">
+      <div class="card-header">
+        <div><div class="name-en">Henjiu Yiqian</div><span class="name-cn">很久以前羊肉串</span></div>
+        <div class="badges"><span class="tag">Lamb Skewers</span><span class="price">~¥110–140</span></div>
+      </div>
+      <div class="dist-row"><span class="dist">Wangjing: Varies by branch</span><span class="dist">Guomao: Varies by branch</span></div>
+      <p class="desc">Fun, modern chain with smokeless auto-rotating grills at the table. Pairs nicely with cold beer.</p>
+      <div class="meta"><strong>Order:</strong> Inner Mongolian Lamb Skewers.<br><strong>Tip:</strong> Grab a digital queue number on WeChat/Dianping before dinner rush.</div>
+    </div>
+
+    <div class="card" data-cats="bbq wangjing">
+      <div class="card-header">
+        <div><div class="name-en">Wangjing Xiaoyao</div><span class="name-cn">望京小腰</span></div>
+        <div class="badges"><span class="tag">Beijing BBQ</span><span class="price">~¥100–130</span></div>
+      </div>
+      <div class="dist-row"><span class="dist">Wangjing: ~1–3 km (est.)</span><span class="dist">Guomao: ~10–12 km (est.)</span></div>
+      <p class="desc">Classic late-night skewer vibe with crisp BBQ skewers, grilled bread, and garlic eggplant.</p>
+      <div class="meta"><strong>Order:</strong> Signature skewers, grilled bread, garlic roasted eggplant.<br><strong>Tip:</strong> Skip the organ skewers unless you specifically want to try them.</div>
+    </div>
+
+    <div class="card" data-cats="bbq casual">
+      <div class="card-header">
+        <div><div class="name-en">Kuan Dian BBQ</div><span class="name-cn">宽店烧烤</span></div>
+        <div class="badges"><span class="tag">Hutong BBQ</span><span class="price">~¥75–95</span></div>
+      </div>
+      <div class="dist-row"><span class="dist">Wangjing: ~11–13 km (est.)</span><span class="dist">Guomao: ~7–9 km (est.)</span></div>
+      <p class="desc">Retro hutong skewer shop on Old Drum Tower Street serving skewers in nostalgic enamel basins.</p>
+      <div class="meta"><strong>Order:</strong> Spicy chicken wings, mashed potatoes, pickled green plum/fruit (Qingrenguo).<br><strong>Tip:</strong> Go easy on the "crazy spicy" wings unless you really love heat.</div>
+    </div>
+
+    <div class="card" data-cats="bbq casual group">
+      <div class="card-header">
+        <div><div class="name-en">Muwu BBQ</div><span class="name-cn">木屋烧烤</span></div>
+        <div class="badges"><span class="tag">Casual BBQ</span><span class="price">~¥75–95</span></div>
+      </div>
+      <div class="dist-row"><span class="dist">Wangjing: Varies by branch</span><span class="dist">Guomao: Varies by branch</span></div>
+      <p class="desc">Clean, affordable wooden-decor BBQ chain with branches all over Beijing—easy for a casual beer-and-skewer night.</p>
+      <div class="meta"><strong>Order:</strong> Grilled oysters, spicy pork skewers, lamb skewers.<br><strong>Tip:</strong> Consistent hygiene and English/photo menus make ordering painless.</div>
+    </div>
+
+    <div class="card" data-cats="bbq casual">
+      <div class="card-header">
+        <div><div class="name-en">Guanshi Wings Bar</div><span class="name-cn">管氏翅吧</span></div>
+        <div class="badges"><span class="tag">Grilled Wings</span><span class="price">~¥75–95</span></div>
+      </div>
+      <div class="dist-row"><span class="dist">Wangjing: Varies by branch</span><span class="dist">Guomao: Varies by branch</span></div>
+      <p class="desc">One of Beijing's earliest wing-focused skewer spots, known for crisp skin and tender meat.</p>
+      <div class="meta"><strong>Order:</strong> Signature grilled chicken wings, half-portion dough drop soup (Geda Tang).<br><strong>Tip:</strong> Great for 1–2 people since you can order smaller portions of soup and skewers.</div>
+    </div>
+
+    <div class="card" data-cats="bbq casual">
+      <div class="card-header">
+        <div><div class="name-en">Chaodou Cooperative</div><span class="name-cn">炒豆合作社</span></div>
+        <div class="badges"><span class="tag">Hutong Wings</span><span class="price">~¥80–100</span></div>
+      </div>
+      <div class="dist-row"><span class="dist">Wangjing: ~10–12 km (est.)</span><span class="dist">Guomao: ~5–7 km (est.)</span></div>
+      <p class="desc">Relaxed hutong skewer shop in Dongsi Jiutiao with creative wing flavors and buckets to keep skewers warm.</p>
+      <div class="meta"><strong>Order:</strong> Honey-chili wings, tomato wings, mashed potatoes.<br><strong>Tip:</strong> Fun, low-key evening spot near Zhangzizhonglu metro.</div>
+    </div>
+
+    <div class="card" data-cats="bbq guomao">
+      <div class="card-header">
+        <div><div class="name-en">San Yang Cai</div><span class="name-cn">三样菜</span></div>
+        <div class="badges"><span class="tag">Late-Night / Casual</span><span class="price">~¥90–140</span></div>
+      </div>
+      <div class="dist-row"><span class="dist">Wangjing: ~9.2 km</span><span class="dist">Guomao: ~2.1 km</span></div>
+      <p class="desc">Long-running Workers' Stadium spot with late hours—handy after evening meetings near Guomao or Sanlitun.</p>
+      <div class="meta"><strong>Order:</strong> Casual late-night dishes and savory plates to share with drinks.<br><strong>Tip:</strong> Good option if dinner runs past 9:00 PM.</div>
+    </div>
+  </section>
+
+  <section class="section-group" id="sec-cafe">
+    <h2 class="section-title">Coffee, Bakeries &amp; Desserts</h2>
+
+    <div class="card" data-cats="cafe wangjing">
+      <div class="card-header">
+        <div><div class="name-en">VOYAGE COFFEE (798 Art District)</div><span class="name-cn">Voyage Coffee（798艺术区）</span></div>
+        <div class="badges"><span class="tag">Roastery</span><span class="price">~¥40–55</span></div>
+      </div>
+      <div class="dist-row"><span class="dist">Wangjing: ~3.0 km</span><span class="dist">Guomao: ~8.1 km</span></div>
+      <p class="desc">Minimalist aesthetic and serious single-origin beans—great stop between Wangjing and 798 galleries.</p>
+      <div class="meta"><strong>Order:</strong> Single-origin pour-over or espresso milk drinks.<br><strong>Tip:</strong> Easy detour on a weekend gallery afternoon.</div>
+    </div>
+
+    <div class="card" data-cats="cafe">
+      <div class="card-header">
+        <div><div class="name-en">Metal Hands</div><span class="name-cn">铁手咖啡制造局</span></div>
+        <div class="badges"><span class="tag">Coffee</span><span class="price">~¥40–55</span></div>
+      </div>
+      <div class="dist-row"><span class="dist">Wangjing: ~10–12 km (est.)</span><span class="dist">Guomao: ~7–9 km (est.)</span></div>
+      <p class="desc">One of Beijing's best-known independent roasters, tucked into the hutongs (Wudaoying / Nanluoguxiang).</p>
+      <div class="meta"><strong>Order:</strong> Pour-overs and lattes.<br><strong>Tip:</strong> Seating can be tight on sunny afternoons.</div>
+    </div>
+
+    <div class="card" data-cats="cafe">
+      <div class="card-header">
+        <div><div class="name-en">Big Small Coffee</div><span class="name-cn">大小咖啡</span></div>
+        <div class="badges"><span class="tag">Coffee</span><span class="price">~¥35–50</span></div>
+      </div>
+      <div class="dist-row"><span class="dist">Wangjing: ~10–13 km (est.)</span><span class="dist">Guomao: ~6–9 km (est.)</span></div>
+      <p class="desc">Cozy hutong favorite with consistently good espresso drinks and creative seasonal specials.</p>
+      <div class="meta"><strong>Order:</strong> Espresso drinks and seasonal specials.<br><strong>Tip:</strong> Good takeaway break while exploring central hutongs.</div>
+    </div>
+
+    <div class="card" data-cats="cafe">
+      <div class="card-header">
+        <div><div class="name-en">Wuyutai</div><span class="name-cn">吴裕泰茶庄</span></div>
+        <div class="badges"><span class="tag">Ice Cream</span><span class="price">~¥10–20</span></div>
+      </div>
+      <div class="dist-row"><span class="dist">Wangjing: Varies by branch</span><span class="dist">Guomao: Varies by branch</span></div>
+      <p class="desc">Historic tea shop famous for light, fragrant Jasmine Tea and Matcha soft-serve ice cream.</p>
+      <div class="meta"><strong>Order:</strong> Jasmine Tea or Matcha soft-serve cone.<br><strong>Tip:</strong> Cheap, refreshing, and not overly sweet.</div>
+    </div>
+
+    <div class="card" data-cats="cafe">
+      <div class="card-header">
+        <div><div class="name-en">Sanyuan Meiyuan</div><span class="name-cn">三元梅园</span></div>
+        <div class="badges"><span class="tag">Local Dessert</span><span class="price">~¥20–35</span></div>
+      </div>
+      <div class="dist-row"><span class="dist">Wangjing: Varies by branch</span><span class="dist">Guomao: Varies by branch</span></div>
+      <p class="desc">Old-school Beijing dairy dessert shop known for smooth Cheese Curd (Nailaonao) and Double-Skin Milk Pudding.</p>
+      <div class="meta"><strong>Order:</strong> Nailaonao (cheese curd) and Double-Skin Milk Pudding.<br><strong>Tip:</strong> Great light dessert after salty northern dishes.</div>
+    </div>
+
+    <div class="card" data-cats="cafe guomao">
+      <div class="card-header">
+        <div><div class="name-en">Butterful &amp; Creamorous</div><span class="name-cn">黄油与面包</span></div>
+        <div class="badges"><span class="tag">Bakery</span><span class="price">~¥50–80</span></div>
+      </div>
+      <div class="dist-row"><span class="dist">Wangjing: ~9–10 km (est.)</span><span class="dist">Guomao: ~3–5 km (est.)</span></div>
+      <p class="desc">Very popular Sanlitun bakery for croissants and pastries.</p>
+      <div class="meta"><strong>Order:</strong> Butter croissants and cream-filled pastries.<br><strong>Tip:</strong> Expect lines on weekends.</div>
+    </div>
+
+    <div class="card" data-cats="cafe guomao">
+      <div class="card-header">
+        <div><div class="name-en">OUR Bakery (Taikoo Li Sanlitun)</div><span class="name-cn">OUR Bakery（三里屯太古里店）</span></div>
+        <div class="badges"><span class="tag">Bakery</span><span class="price">~¥45–80</span></div>
+      </div>
+      <div class="dist-row"><span class="dist">Wangjing: ~9–10 km (est.)</span><span class="dist">Guomao: ~3–5 km (est.)</span></div>
+      <p class="desc">Easy pastry and coffee stop in the Sanlitun shopping district for breakfast or an afternoon break.</p>
+      <div class="meta"><strong>Order:</strong> Pastries, buns, and coffee.<br><strong>Tip:</strong> Go earlier in the day for the widest selection.</div>
+    </div>
+  </section>
+
+  <div class="tips-box">
+    <h2>Quick Tips</h2>
+    <ul>
+      <li><strong>Queueing:</strong> Ask a local colleague to grab a digital queue ticket on Dianping or WeChat before heading to popular spots like Siji Minfu, Jubaoyuan, or Henjiu Yiqian.</li>
+      <li><strong>Payments:</strong> Link your card to <strong>Alipay</strong> or <strong>WeChat Pay</strong> ahead of time—many smaller hutong restaurants don't take foreign credit cards directly.</li>
+      <li><strong>Commute reality check:</strong> Peak-hour traffic in Beijing adds substantial time beyond straight-line distance—group Wangjing office meals separately from Guomao/Sanlitun stops.</li>
+      <li><strong>Skip unless curious:</strong> <em>Douzhi</em> (fermented mung bean juice) and <em>Luzhu</em> (pork offal stew).</li>
+    </ul>
+  </div>
+
+  <script>
+    (function () {
+      var filterBar = document.getElementById('filterBar');
+      var statusBar = document.getElementById('statusBar');
+      if (!filterBar) return;
+
+      var buttons = Array.prototype.slice.call(filterBar.querySelectorAll('.filter-btn'));
+      var sections = Array.prototype.slice.call(document.querySelectorAll('.section-group'));
+
+      function applyFilter(filter, shouldScroll) {
+        var visibleCount = 0;
+
+        buttons.forEach(function (btn) {
+          var isActive = btn.getAttribute('data-filter') === filter;
+          btn.classList.toggle('active', isActive);
+          btn.setAttribute('aria-pressed', isActive ? 'true' : 'false');
+        });
+
+        sections.forEach(function (sec) {
+          var cards = Array.prototype.slice.call(sec.querySelectorAll('.card'));
+          var sectionVisible = 0;
+
+          cards.forEach(function (card) {
+            var cats = (card.getAttribute('data-cats') || '').split(/\s+/);
+            var match = filter === 'all' || cats.indexOf(filter) !== -1;
+            card.classList.toggle('hidden', !match);
+            if (match) {
+              sectionVisible++;
+              visibleCount++;
+            }
+          });
+
+          sec.classList.toggle('hidden', sectionVisible === 0);
+        });
+
+        if (statusBar) {
+          var activeBtn = buttons.filter(function (b) { return b.getAttribute('data-filter') === filter; })[0];
+          var label = activeBtn ? activeBtn.textContent : 'All';
+          statusBar.textContent = filter === 'all'
+            ? 'Showing all ' + visibleCount + ' spots'
+            : 'Showing ' + visibleCount + ' spots in "' + label + '"';
+        }
+
+        if (shouldScroll) {
+          var rect = filterBar.getBoundingClientRect();
+          var targetY = window.pageYOffset + rect.top - 6;
+          window.scrollTo({ top: Math.max(0, targetY), behavior: 'smooth' });
+        }
+      }
+
+      filterBar.addEventListener('click', function (e) {
+        var target = e.target;
+        while (target && target !== filterBar && !target.classList.contains('filter-btn')) {
+          target = target.parentNode;
+        }
+        if (!target || !target.classList.contains('filter-btn')) return;
+        e.preventDefault();
+        var filter = target.getAttribute('data-filter') || 'all';
+        applyFilter(filter, true);
+      });
+
+      applyFilter('all', false);
+    })();
+  </script>
+</body>
+</html>
